@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Platform | StayKaro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #E31E24;
+            --bg-dark: #0d1117;
+            --modal-bg: #ffffff;
+            --text-main: #1a1a1a;
+            --text-muted: #555555;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        
+        body, html {
+            height: 100%;
+            background-color: var(--bg-dark);
+            overflow: hidden; /* Prevent scroll while modal is active */
+            color: white;
+        }
+
+        /* --- 1. Background Animation (Red Particles) --- */
+        .coming-soon-wrapper {
+            position: relative;
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: radial-gradient(circle at center, #1a1f26 0%, #0d1117 100%);
+            z-index: 1;
+        }
+
+        .particles {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--primary-red);
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) translateX(20px); opacity: 0; }
+        }
+
+        /* --- 2. Coming Soon Content --- */
+        .back-btn {
+            position: absolute;
+            top: 30px; left: 30px;
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .top-logo {
+            position: absolute;
+            top: 20px; right: 30px;
+            background: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            height: 50px;
+        }
+
+        .rocket-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 15px var(--primary-red));
+        }
+
+        .coming-soon-wrapper h1 {
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .coming-soon-wrapper p {
+            color: #888;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+        }
+
+        /* --- 3. Modal Popup Styling --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 1;
+            visibility: visible;
+            transition: var(--transition);
+        }
+
+        .modal-card {
+            background: var(--modal-bg);
+            width: 90%;
+            max-width: 500px;
+            border-radius: 30px;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            transform: scale(1);
+            transition: var(--transition);
+        }
+
+        .modal-icon {
+            font-size: 3rem;
+            color: var(--primary-red);
+            margin-bottom: 20px;
+        }
+
+        .modal-card h2 {
+            color: var(--text-main);
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .launch-tag {
+            background: var(--primary-red);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .modal-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .expect-box {
+            background: #0d1117;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .expect-box h4 {
+            color: white;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .expect-box ul { list-style: none; }
+        .expect-box ul li {
+            color: #ccc;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .expect-box ul li::before {
+            content: '✓';
+            color: var(--primary-red);
+            font-weight: bold;
+        }
+
+        .btn-gotit {
+            background: var(--primary-red);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-gotit:hover {
+            background: #c2181d;
+            transform: translateY(-2px);
+        }
+
+        /* State: Modal Closed */
+        .modal-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .modal-overlay.hidden .modal-card {
+            transform: scale(0.9);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            .modal-card { padding: 30px 20px; }
+            .modal-card h2 { font-size: 1.8rem; }
+            .coming-soon-wrapper h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="coming-soon-wrapper">
+        <div class="particles" id="particle-container"></div>
+        
+        <a href="index.html" class="back-btn">← Back to Home</a>
+        <img src="logo.png" class="top-logo" alt="StayKaro Logo">
+
+        <div class="rocket-icon">🚀</div>
+        <h1>Coming Soon</h1>
+        <p>Our booking platform is under construction</p>
+    </main>
+
+    <div class="modal-overlay" id="launchModal">
+        <div class="modal-card">
+            <div class="modal-icon">✨</div>
+            <h2>Launching Soon!</h2>
+            
+            <div class="launch-tag">
+                📅 Expected Launch: Q2 2026
+            </div>
+
+            <p class="modal-desc">
+                We're working hard to bring you the ultimate booking experience. Our platform will revolutionize how you find and book accommodations.
+            </p>
+
+            <div class="expect-box">
+                <h4>What to Expect:</h4>
+                <ul>
+                    <li>Smart location-based search for hostels and rooms</li>
+                    <li>Instant booking confirmation and secure payments</li>
+                    <li>Verified reviews and ratings from real guests</li>
+                    <li>Best price guarantee across all properties</li>
+                </ul>
+            </div>
+
+            <button class="btn-gotit" onclick="closeModal()">Got it!</button>
+        </div>
+    </div>
+
+    <script>
+        // Function to close the modal
+        function closeModal() {
+            const modal = document.getElementById('launchModal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto'; // Re-enable scrolling
+        }
+
+        // Particle Generation
+        const container = document.getElementById('particle-container');
+        const particleCount = 40;
+
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            
+            // Random styling
+            const size = Math.random() * 4 + 2 + 'px';
+            particle.style.width = size;
+            particle.style.height = size;
+            
+            particle.style.left = Math.random() * 100 + 'vw';
+            particle.style.top = Math.random() * 100 + 'vh';
+            
+            // Random animation delay
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            
+            container.appendChild(particle);
+        }
+    </script>
+</body>
+</html>
